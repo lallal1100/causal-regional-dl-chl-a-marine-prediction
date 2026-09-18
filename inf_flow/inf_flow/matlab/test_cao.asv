@@ -1,0 +1,93 @@
+% clc,clear;
+for j=1:100
+for i=1:100
+    k=randn(1);
+    t=randn(1);
+    x1(i,1)=i+0.01*k;
+    x2(i,1)=x1(i,1).^2+0.01*t;
+    x3(i,1)=x1(i,1)+0.01*randn(1);
+    x4(i,1)=(i+0.01*k)^2;
+    x5(i,1)=x4(i,1)+0.01*t;  
+%     x3(i,1)=x1(i,1)-0.01*randn(1);
+end
+
+% [T21, err90_21, err95_21, err99_21] = causality_est(x1, x2, 1);
+% [T21, err90_21, err95_21, err99_21] = multi_causality_est_all_panel([x1,x2], 1:100);
+[T13, err90_21, err95_21, err99_21] = multi_causality_est_all([x3,x1], 1);
+[T12, err90_21, err95_21, err99_21] = multi_causality_est_all([x2,x1], 1);
+[T415, err90_21, err95_21, err99_21] = multi_causality_est_all([x5,x4,x1], 1);
+[T45, err90_21, err95_21, err99_21] = multi_causality_est_all([x5,x4], 1);
+[T45o, err90_21, err95_21, err99_21] = causality_est(x4, x5, 1);
+% [T12, err90_12, err95_12, err99_12] = causality_est(x2, x1, 1);
+t415(j)=T415(2);
+t45(j)=T45(2);
+end
+scatter(1:100,t415,'filled')
+% hold on
+% scatter(1:100,t45,'filled')
+grid on
+legend('415','45')
+% plot( T21, 'b-', 'LineWidth', 2); 
+% plot( T21 + Terr99_21, 'b-', 'Color', [0.7 0.7 0.7]);
+% plot( T21 - Terr99_21, 'b-', 'Color', [0.7 0.7 0.7]);
+% plot( zeros(size(T21)), 'b--');
+% %%
+% clc,clear;
+% syms x 
+% y=x^2;
+% for i=1:10
+% r(i)=taylor(y,x,i,'Order',2);
+% x=i;
+% k(i)=eval(r(i));
+% end
+
+% eval(k)
+% for i=1:100
+%     x1(i,1)=i+0.01*randn(1);
+%     x2(i,1)=x1(i,1).^2+0.01*randn(1);
+%     x3(i,1)=2* x1(i,1)+0.0001*randn(1);
+% %     x3(i,1)=x1(i,1)-0.01*randn(1);
+% end
+% 
+% % [T21, err90_21, err95_21, err99_21] = causality_est(x1, x2, 1);
+% % [T21, err90_21, err95_21, err99_21] = multi_causality_est_all_panel([x1,x2], 1:100);
+% [T32, err90_21, err95_21, err99_21] = multi_causality_est_all([x2,x3], 1);
+% [T12, err90_21, err95_21, err99_21] = multi_causality_est_all([x2,x1], 1);
+
+%%
+
+%%
+% a=rand(1,10000);
+% b=rand(1,10000);
+% x(1)=cos(2);
+% for i=2:10000
+%     x(i)=0.5*x(i-1)+a(i);
+% end
+% x_tmp=x';
+[T45o, err90_21, err95_21, err99_21] = causality_est(y1318(2:9600,1)./1e6, y1318(1:9599,1)./1e6, 1);
+%%
+clear
+clc
+
+x=0.1;
+y=0.5;
+a=[0.9,0,0.01];
+b=[0,0,0.01];
+for k=1:3
+    e1=rand(1,50000);
+    e2=rand(1,50000);
+    for n=2:50000
+        x(n)=0.4*x(n-1)+a(k)*y(n-1)+e1(n);
+        y(n)=b(k)*x(n-1)+0.9*y(n-1)+e2(n);
+    end
+    [Tx_y(k), xy90(k), ~,~] = causality_est(y', x', 1);
+    [Ty_x(k), yx90(k), ~,~] = causality_est(x', y', 1);
+    xycor(k)=corr(x',y')';
+    subplot(3,1,k)
+    plot(x,'Linewidth',1.5)
+    hold on
+    plot(y,'Linewidth',1.5)
+    h1=legend('x','y');
+    set(gca,'FontWeight','bold','FontSize',16)
+    set(h1,'Box','off');
+end
